@@ -1,0 +1,123 @@
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>WebSocket Notification Test</title>
+    <style>
+      body {
+        font-family: Arial;
+        padding: 20px;
+      }
+      #log {
+        border: 1px solid #ccc;
+        padding: 10px;
+        height: 300px;
+        overflow-y: auto;
+        background: #f9f9f9;
+      }
+      .notif {
+        border-bottom: 1px solid #ddd;
+        padding: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>🔔 WebSocket Notification Test</h2>
+
+    <label>JWT Token:</label><br />
+    <input
+      type="text"
+      id="token"
+      style="width: 400px"
+      placeholder="Paste JWT token here"
+    /><br /><br />
+
+    <button onclick="connectWS()">Connect</button>
+    <button onclick="disconnectWS()">Disconnect</button>
+
+    <h3>Status: <span id="status">Disconnected</span></h3>
+
+    <h3>Logs:</h3>
+    <div id="log"></div>
+
+    <h3>Notifications:</h3>
+    <div id="notifications"></div>
+
+    <script>
+      let ws = null;
+
+      function log(message) {
+        const logDiv = document.getElementById("log");
+        logDiv.innerHTML += `<div>${message}</div>`;
+        logDiv.scrollTop = logDiv.scrollHeight;
+      }
+
+      function connectWS() {
+        const token = document.getElementById("token").value;
+        if (!token) {
+          alert("Masukkan token dulu!");
+          return;
+        }
+
+        ws = new WebSocket(
+          `ws://localhost:8888/ws/notifications?token=${token}`,
+        );
+
+        ws.onopen = () => {
+          document.getElementById("status").innerText = "Connected";
+          log("✅ Connected to WebSocket");
+        };
+
+        ws.onmessage = (event) => {
+          const data = JSON.parse(event.data);
+          log("📩 " + JSON.stringify(data));
+
+          if (data.type === "NEW_NOTIFICATION") {
+            showNotification(data.data);
+          }
+        };
+
+        ws.onerror = (err) => {
+          log("❌ Error");
+          console.error(err);
+        };
+
+        ws.onclose = () => {
+          document.getElementById("status").innerText = "Disconnected";
+          log("🔌 Disconnected");
+        };
+      }
+
+      function disconnectWS() {
+        if (ws) {
+          ws.close();
+        }
+      }
+
+      function showNotification(notif) {
+        const container = document.getElementById("notifications");
+
+        const div = document.createElement("div");
+        div.className = "notif";
+
+        div.innerHTML = `
+        <strong>${notif.title}</strong><br>
+        ${notif.message}<br>
+        <small>${notif.createdAt}</small>
+    `;
+
+        container.prepend(div);
+      }
+
+      // optional ping every 30s
+      setInterval(() => {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send("ping");
+          log("🏓 Ping sent");
+        }
+      }, 30000);
+    </script>
+  </body>
+</html>
+```
