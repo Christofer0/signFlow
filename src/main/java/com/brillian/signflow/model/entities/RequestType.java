@@ -52,6 +52,10 @@ public class RequestType {
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "auto_approvable")
+    @Builder.Default
+    private Boolean autoApprovable = false;
+
     // Relationships
     @OneToMany(mappedBy = "requestType")
     @Builder.Default

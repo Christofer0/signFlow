@@ -77,6 +77,12 @@ public class Request {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @Column(name = "scheduled_action", length = 50)
+    private String scheduledAction; // "SCHEDULED_AUTO_APPROVE"
+    
+    @Column(name = "scheduled_at")
+    private LocalDateTime scheduledAt;
+
     // Relationships
     @OneToMany(mappedBy = "request", cascade = CascadeType.ALL)
     @Builder.Default

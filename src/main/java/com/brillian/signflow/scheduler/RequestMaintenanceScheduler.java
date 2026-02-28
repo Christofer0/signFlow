@@ -1,5 +1,6 @@
 package com.brillian.signflow.scheduler;
 
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import jakarta.persistence.EntityManager;
@@ -13,7 +14,7 @@ public class RequestMaintenanceScheduler {
     @PersistenceContext
     private EntityManager entityManager;
 
-    // @Scheduled(cron = "0 0 * * * *")
+    @Scheduled(cron = "5 1 * * * *")
     public void autoEscalateExpiredRequests() {
         try {
             log.info("⏰ Running auto-escalation...");
@@ -28,7 +29,7 @@ public class RequestMaintenanceScheduler {
             log.error("❌ Auto-escalation failed", e);
         }
     }
-    // @Scheduled(cron = "0 */5 * * * *")
+    @Scheduled(cron = "8 10 * * * *")
     public void sendExpirationWarnings() {
         try {
             log.info("⏰ Running expiration warnings...");

@@ -209,6 +209,44 @@ public interface RequestRepository extends JpaRepository<Request, UUID> {
               @Param("endDate") LocalDateTime endDate
        );
 
+       /**
+        * Find requests eligible for auto-approval scheduling
+        * - Status = PENDING
+        * - Workflow: single level (start = min = 3)
+        * - Request type is auto-approvable
+        * - Expires within 6-12 hours
+        * - Not already scheduled
+        */
+       @Query("""
+       SELECT r FROM Request r
+       JOIN FETCH r.requestType rt
+       JOIN FETCH rt.workflowTemplate wt
+       LEFT JOIN FETCH r.student s
+       LEFT JOIN FETCH r.currentLecturer
+       WHERE r.status = 'PENDING'
+       AND wt.startLevel = 3
+       AND wt.minLevel = 3
+       AND rt.autoApprovable = true
+       AND r.expiredAt BETWEEN :from AND :to
+       AND r.scheduledAction IS NULL
+       """)
+       List<Request> findRequestsForAutoApproval(
+       @Param("from") LocalDateTime from,
+       @Param("to") LocalDateTime to
+       );
 
+       /**
+        * Find requests scheduled for auto-approval
+        */
+       @Query("""
+       SELECT r FROM Request r
+       JOIN FETCH r.requestType
+       JOIN FETCH r.student
+       LEFT JOIN FETCH r.currentLecturer
+       WHERE r.scheduledAction = 'SCHEDULED_AUTO_APPROVE'
+       AND r.scheduledAt <= :now
+       AND r.status = 'PENDING'
+       """)
+       List<Request> findScheduledAutoApprovals(@Param("now") LocalDateTime now);
 
 }

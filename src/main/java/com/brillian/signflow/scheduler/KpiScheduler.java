@@ -19,7 +19,7 @@ public class KpiScheduler {
      * Auto-generate KPI every end of month
      * Runs at 01:00 AM on the 1st day of every month
      */
-    @Scheduled(cron = "0 0 1 1 * *") // Every 1st day of month at 1 AM
+    @Scheduled(cron = "0 7 1 1 * *") // Every 1st day of month at 1 AM
     public void generateMonthlyKpi() {
         log.info("🗓️ Starting monthly KPI generation...");
 
